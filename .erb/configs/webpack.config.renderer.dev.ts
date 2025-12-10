@@ -33,10 +33,10 @@ const DEV_WEB_ONLY = process.env.DEV_WEB_ONLY === 'true'
 if (!skipDLLs && !(fs.existsSync(webpackPaths.dllPath) && fs.existsSync(manifest))) {
   console.log(
     chalk.black.bgYellow.bold(
-      'The DLL files are missing. Sit back while we build them for you with "npm run build-dll"'
+      'The DLL files are missing. Sit back while we build them for you...'
     )
   )
-  execSync('npm run postinstall')
+  execSync('npx cross-env NODE_ENV=development TS_NODE_TRANSPILE_ONLY=true webpack --config ./.erb/configs/webpack.config.renderer.dev.dll.ts', { stdio: 'inherit' })
 }
 
 const configuration: webpack.Configuration = {

@@ -11,6 +11,7 @@ import {
   IconFolder,
   IconHammer,
   IconLink,
+  IconMicrophone,
   IconPhoto,
   IconPlayerStopFilled,
   IconPlus,
@@ -77,6 +78,7 @@ import {
 import { SessionSettingsButton } from './SessionSettingsButton'
 import TokenCountMenu from './TokenCountMenu'
 import { WebBrowsingButton } from './WebBrowsingButton'
+import { useVoiceRecorder } from './VoiceRecorder'
 
 export type InputBoxPayload = {
   constructedMessage: Message
@@ -161,6 +163,17 @@ const InputBox = forwardRef<InputBoxRef, InputBoxProps>(
     const { knowledgeBase, setKnowledgeBase } = useKnowledgeBase({ isNewSession })
 
     const [showCompressionModal, setShowCompressionModal] = useState(false)
+
+    // Voice input
+    const { openRecorder, RecorderModal } = useVoiceRecorder({
+      onTranscription: (text) => {
+        setMessageInput((prev) => (prev ? `${prev} ${text}` : text))
+        dom.focusMessageInput()
+      },
+      onError: (error) => {
+        toastActions.add(error.message || 'Voice input failed')
+      },
+    })
 
     const [links, setLinks] = useAtom(atoms.inputBoxLinksFamily(currentSessionId || 'new'))
     const [isSubmitting, setIsSubmitting] = useState(false)
@@ -749,6 +762,7 @@ const InputBox = forwardRef<InputBoxRef, InputBoxProps>(
                     onImageUploadClick={onImageUploadClick}
                     onFileUploadClick={onFileUploadClick}
                     handleAttachLink={handleAttachLink}
+                    onVoiceInput={openRecorder}
                     t={t}
                   />
 
@@ -855,6 +869,7 @@ const InputBox = forwardRef<InputBoxRef, InputBoxProps>(
                     onImageUploadClick={onImageUploadClick}
                     onFileUploadClick={onFileUploadClick}
                     handleAttachLink={handleAttachLink}
+                    onVoiceInput={openRecorder}
                     t={t}
                     size={20}
                     iconSize={undefined}
@@ -1026,6 +1041,7 @@ const InputBox = forwardRef<InputBoxRef, InputBoxProps>(
             session={currentSession}
           />
         )}
+        <RecorderModal />
       </Box>
     )
   }
@@ -1036,10 +1052,11 @@ const AttachmentMenu: React.FC<{
   onImageUploadClick: () => void
   onFileUploadClick: () => void
   handleAttachLink: () => void
+  onVoiceInput?: () => void
   t: (key: string) => string
   size?: number
   iconSize?: number
-}> = ({ onImageUploadClick, onFileUploadClick, handleAttachLink, t, size = 24, iconSize = 20 }) => {
+}> = ({ onImageUploadClick, onFileUploadClick, handleAttachLink, onVoiceInput, t, size = 24, iconSize = 20 }) => {
   const isSmallScreen = useIsSmallScreen()
   return (
     <Menu
@@ -1074,6 +1091,11 @@ const AttachmentMenu: React.FC<{
         <Menu.Item leftSection={<ScalableIcon icon={IconLink} size={16} />} onClick={handleAttachLink}>
           {t('Attach Link')}
         </Menu.Item>
+        {onVoiceInput && (
+          <Menu.Item leftSection={<ScalableIcon icon={IconMicrophone} size={16} />} onClick={onVoiceInput}>
+            {t('Voice Input')}
+          </Menu.Item>
+        )}
       </Menu.Dropdown>
     </Menu>
   )
